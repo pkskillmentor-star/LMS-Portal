@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS Portal: courses, lessons and progress in one place</title>
+<meta name="description" content="LMS Portal is a learning management system for students, instructors and admins. It is in development.">
+<meta name="theme-color" content="#F2B544">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312355B'/%3E%3Cpath d='M11 8v16l13-8z' fill='%23F2B544'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --navy: #12355b;
+  --amber: #f2b544;
+  --green: #1d7a59;
+  --mist: #c9daea;
+  --line: #c4d0db;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: #fff; color: var(--navy); font: 16px/1.6 Lexend, "Segoe UI", Helvetica, Arial, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, fieldset { margin: 0; padding: 0; }
+h1, h2 { font-weight: 700; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(36px, 5vw, 56px); }
+h2 { font-size: clamp(29px, 3.6vw, 42px); }
+h3 { font-size: 21px; line-height: 1.3; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 4px; }
+.navy :focus-visible, .green :focus-visible, footer :focus-visible { outline-color: var(--amber); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 8px; background: #fff; padding: 10px 14px; z-index: 1; }
+
+.band { padding: clamp(52px, 7vw, 96px) max(5vw, 16px); }
+.wrap { max-width: 1180px; margin-inline: auto; }
+.lead { margin-top: 16px; max-width: 58ch; font-size: 17px; }
+.amber { background: var(--amber); }
+.navy, footer { background: var(--navy); color: #fff; }
+.green { background: var(--green); color: #fff; }
+
+/* Header and hero */
+header { padding: 14px max(5vw, 16px); }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 19px; font-weight: 700; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.hero { padding-top: clamp(20px, 3vw, 44px); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
+.button { display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 500; text-decoration: none; }
+.button:hover { background: #0b2542; }
+.status { margin-top: 24px; font-size: 15px; }
+
+/* Sample course */
+.course { overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 18px 0 -8px #d1952a; }
+.course svg { display: block; width: 100%; height: auto; }
+.course-body { padding: 20px clamp(16px, 2.5vw, 28px) 24px; }
+.course-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.course-head p { font-size: 15px; }
+.bar { height: 12px; margin: 12px 0 8px; border-radius: 6px; background: #dfe7ee; overflow: hidden; }
+.bar div { height: 100%; width: 60%; border-radius: 6px; background: var(--green); transition: width .4s; }
+.lessons { list-style: none; }
+.lessons label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.lessons label:hover { text-decoration: underline; text-underline-offset: 4px; }
+input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+.note { min-height: 3.2em; margin-top: 8px; font-size: 14px; }
+.stem { transform-origin: 380px 330px; transition: transform .6s ease-out; }
+.part { opacity: 0; transition: opacity .4s .2s; }
+.on { opacity: 1; }
+
+/* Roles */
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 4vw, 56px); margin-top: 48px; }
+.roles svg { display: block; width: 100%; height: auto; margin-bottom: 20px; border-radius: 10px; }
+.roles ul { margin-top: 10px; padding-left: 20px; }
+.roles li { padding-block: 3px; }
+.roles li::marker { color: var(--amber); }
+
+/* Course path: one row for each role, one column for each step */
+.path { display: grid; grid-template-columns: 96px repeat(7, minmax(0, 1fr)); margin-top: 44px; list-style: none; }
+.lane { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; font-weight: 700; }
+.step { margin: 12px 4px; padding: 14px 12px; border-radius: 8px; background: var(--amber); font-size: 15px; line-height: 1.4; }
+.step b { display: block; font-size: 22px; line-height: 1.2; }
+.step small { display: none; }
+.step.i { background: var(--navy); color: #fff; }
+.step.a { background: var(--green); color: #fff; }
+
+/* Quiz */
+.quiz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(32px, 6vw, 88px); align-items: center; }
+form { padding: clamp(20px, 3vw, 32px); border-radius: 14px; background: #fff; color: var(--navy); }
+form :focus-visible { outline-color: var(--navy) !important; }
+fieldset { border: 0; }
+legend { padding: 0; margin-bottom: 12px; font-size: 20px; font-weight: 700; line-height: 1.35; }
+form label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; margin-top: 8px; border: 1px solid #8297aa; border-radius: 8px; cursor: pointer; }
+form label:hover { border-color: var(--navy); }
+form label:has(:checked) { border-color: var(--navy); background: #e9f0f6; }
+#mark { min-height: 3.2em; margin-top: 16px; }
+
+/* Status and questions */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px clamp(32px, 6vw, 88px); }
+details { border-top: 1px solid var(--line); }
+details:last-child { border-bottom: 1px solid var(--line); }
+summary { padding: 18px 0; font-size: 18px; font-weight: 500; cursor: pointer; }
+details p { padding-bottom: 20px; max-width: 62ch; }
+footer { padding: 28px max(5vw, 16px); }
+footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+
+@media (max-width: 900px) {
+  .hero .wrap, .quiz, .two { grid-template-columns: minmax(0, 1fr); }
+  .path { display: block; }
+  .lane { display: none; }
+  .step { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; margin: 0 0 8px; font-size: 16px; }
+  .step b { grid-row: span 2; }
+  .step small { display: block; font-size: 14px; }
+}
+@media (max-width: 700px) {
+  .roles { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="amber">
+  <header>
+    <div class="wrap">
+      <a class="logo" href="#main">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#12355b"/><path d="M11 8v16l13-8z" fill="#f2b544"/></svg>
+        LMS Portal
+      </a>
+      <nav aria-label="Main">
+        <a href="#roles">Who it is for</a>
+        <a href="#path">How it works</a>
+        <a href="#questions">Questions</a>
+      </nav>
+    </div>
+  </header>
+</div>
+
+<main id="main">
+  <section class="band hero amber">
+    <div class="wrap">
+      <div>
+        <h1>Courses, lessons and progress in one place</h1>
+        <p class="lead">LMS Portal is a learning management system. Students take courses, instructors teach them, and admins keep everything running.</p>
+        <div class="actions">
+          <a class="button" href="#path">See how it works</a>
+          <a href="https://github.com/pkskillmentor-star/LMS-Portal">View on GitHub</a>
+        </div>
+        <p class="status">In development. Sign-up is not open yet.</p>
+      </div>
+
+      <div class="course">
+        <svg viewBox="0 0 760 400" role="img" aria-label="A sunflower that grows as lessons are finished">
+          <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8cc4e8"/><stop offset="1" stop-color="#dff0f7"/></linearGradient></defs>
+          <path fill="url(#sky)" d="M0 0h760v400H0z"/>
+          <circle cx="640" cy="82" r="42" fill="#fff3c9"/>
+          <path d="M0 262C130 190 250 210 370 250S620 210 760 236V400H0z" fill="#a9d3b5"/>
+          <path d="M0 300c160-50 300-30 420-14s230-4 340-20v134H0z" fill="#5fae84"/>
+          <path d="M0 336c190-22 540-22 760 0v64H0z" fill="#6b4630"/>
+          <path d="M0 336c190-22 540-22 760 0v12c-220-22-570-22-760 0z" fill="#8a5d40"/>
+          <g class="part" data-at="1">
+            <path d="M322 330q58-34 116 0z" fill="#8a5d40"/><path d="M380 313q35 0 58 17h-58z" fill="#6b4630"/>
+            <path d="M380 350c-13 8-13 24 0 32 13-8 13-24 0-32z" fill="#f4e3bd"/><path d="M380 350c13 8 13 24 0 32z" fill="#3b2a20"/>
+          </g>
+          <g class="part" data-at="2">
+            <g class="stem">
+              <path d="M380 330C372 270 388 200 380 128" fill="none" stroke="#1d7a59" stroke-width="13" stroke-linecap="round"/>
+              <path d="M377 296c-24-30-52-30-68-22 14 24 40 32 68 22z" fill="#2a9d74"/><path d="M379 296c20-32 48-36 66-28-12 26-38 36-66 28z" fill="#1d7a59"/>
+              <g class="part" data-at="3">
+                <path d="M382 246c-30-52-88-58-122-38 22 42 76 58 122 38z" fill="#2a9d74"/><path d="M382 246c-40-20-80-32-122-38 22 42 76 58 122 38z" fill="#1d7a59"/>
+                <path d="M383 214c26-52 82-64 118-48-18 44-70 64-118 48z" fill="#2a9d74"/><path d="M383 214c38-24 76-38 118-48-18 44-70 64-118 48z" fill="#1d7a59"/>
+              </g>
+            </g>
+          </g>
+          <g class="part" data-at="4" data-until="5">
+            <path d="M380 72c-34 22-38 62 0 74 38-12 34-52 0-74z" fill="#f2b544"/><path d="M344 108c4 34 20 42 36 42s32-8 36-42c-14 6-24 14-36 28-12-14-22-22-36-28z" fill="#1d7a59"/>
+          </g>
+          <g class="part" data-at="5"><g id="petals"></g><circle cx="380" cy="112" r="36" fill="#6b4630"/><path d="M380 76a36 36 0 0 1 0 72 46 46 0 0 0 0-72z" fill="#4c3021"/></g>
+        </svg>
+        <div class="course-body">
+          <div class="course-head"><h3>Grow a sunflower from seed</h3><p id="count">3 of 5 lessons</p></div>
+          <div class="bar" id="bar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><div></div></div>
+          <ul class="lessons" id="lessons">
+            <li><label><input type="checkbox" id="l1" checked> Plant the seed</label></li>
+            <li><label><input type="checkbox" id="l2" checked> Care for the first shoot</label></li>
+            <li><label><input type="checkbox" id="l3" checked> Give it light and water</label></li>
+            <li><label><input type="checkbox" id="l4"> Support the stem</label></li>
+            <li><label><input type="checkbox" id="l5"> Watch it flower</label></li>
+          </ul>
+          <p class="note" id="note" aria-live="polite">Sample course. Tick a lesson to see progress grow.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<section class="band navy" id="roles">
+  <div class="wrap">
+    <h2>Everyone gets the tools for their job</h2>
+    <p class="lead">Each person logs in to a dashboard built for their role.</p>
+    <div class="roles">
+      <div>
+        <svg viewBox="0 0 320 180" aria-hidden="true"><path fill="#f2b544" d="M0 0h320v180H0z"/><path d="M0 148h320v32H0z" fill="#d1952a"/><path d="M160 58c-30-18-66-20-98-12v92c32-8 68-6 98 12z" fill="#fff"/><path d="M160 58c30-18 66-20 98-12v92c-32-8-68-6-98 12z" fill="#dfe7ee"/><path d="M80 68q32-4 62 8M80 90q32-4 62 8M80 112q32-4 62 8M178 76q30-12 62-8M178 98q30-12 62-8" fill="none" stroke="#12355b" stroke-width="6" stroke-linecap="round"/><path d="M214 40v48l12-10 12 10V42z" fill="#1d7a59"/></svg>
+        <h3>Students</h3>
+        <ul><li>Find and join courses</li><li>Watch lessons and download files</li><li>Take quizzes and submit assignments</li><li>Follow progress and earn certificates</li></ul>
+      </div>
+      <div>
+        <svg viewBox="0 0 320 180" aria-hidden="true"><path fill="#c9daea" d="M0 0h320v180H0z"/><path d="M0 148h320v32H0z" fill="#9fb8cf"/><path d="M96 148l22-40h84l22 40h-16l-16-28h-64l-16 28z" fill="#6b4630"/><rect x="58" y="22" width="204" height="106" rx="6" fill="#6b4630"/><rect x="67" y="31" width="186" height="88" rx="2" fill="#1d7a59"/><path d="M84 52h74M84 72h54M84 92h64" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M190 98l22-46 22 46z" fill="none" stroke="#f2b544" stroke-width="6" stroke-linejoin="round"/><path d="M174 121h30v6h-30z" fill="#fff"/></svg>
+        <h3>Instructors</h3>
+        <ul><li>Build courses from modules and lessons</li><li>Upload videos and files</li><li>Set quizzes and assignments</li><li>Give grades and feedback</li></ul>
+      </div>
+      <div>
+        <svg viewBox="0 0 320 180" aria-hidden="true"><path fill="#2a9d74" d="M0 0h320v180H0z"/><path d="M0 148h320v32H0z" fill="#1d7a59"/><rect x="82" y="24" width="156" height="132" rx="8" fill="#12355b"/><rect x="94" y="40" width="132" height="116" fill="#fff"/><rect x="130" y="14" width="60" height="24" rx="6" fill="#f2b544"/><path d="M108 64l7 8 13-16M108 94l7 8 13-16M108 124l7 8 13-16" fill="none" stroke="#1d7a59" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M144 66h64M144 96h46M144 126h56" stroke="#9fb8cf" stroke-width="8" stroke-linecap="round"/></svg>
+        <h3>Admins</h3>
+        <ul><li>Manage users and roles</li><li>Approve new courses</li><li>Handle enrolments</li><li>View reports and send announcements</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="path">
+  <div class="wrap">
+    <h2>From a new course to a certificate</h2>
+    <p class="lead">Seven steps, and it is always clear whose turn it is.</p>
+    <ol class="path" id="steps"></ol>
+  </div>
+</section>
+
+<section class="band green">
+  <div class="wrap quiz">
+    <div>
+      <h2>Quizzes give the answer straight away</h2>
+      <p class="lead">Quizzes are marked automatically, so students know what to review and instructors have more time for assignments. Try this sample question.</p>
+    </div>
+    <form id="quiz">
+      <fieldset>
+        <legend>Which part of a plant takes in most of its water?</legend>
+        <label><input type="radio" name="answer" id="q1" value="leaves"> The leaves</label>
+        <label><input type="radio" name="answer" id="q2" value="roots"> The roots</label>
+        <label><input type="radio" name="answer" id="q3" value="petals"> The petals</label>
+      </fieldset>
+      <p id="mark" aria-live="polite">Choose an answer.</p>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="questions">
+  <div class="wrap two">
+    <div>
+      <h2>The portal is being built now</h2>
+      <p class="lead">This page shows the plan. The work happens in the open on GitHub, where you can follow it or suggest an idea.</p>
+      <div class="actions"><a class="button" href="https://github.com/pkskillmentor-star/LMS-Portal/issues">Suggest an idea</a></div>
+    </div>
+    <div>
+      <details open><summary>Can I sign up today?</summary><p>Not yet. Accounts and login come first in the build, followed by courses and lessons.</p></details>
+      <details><summary>Can students see their own progress?</summary><p>Yes, that is the plan. Every course will show which lessons are finished and what is left, like the sample course at the top of this page.</p></details>
+      <details><summary>Who decides which courses are published?</summary><p>An instructor creates the course, and an admin approves it before students can enrol.</p></details>
+      <details><summary>How will assignments be graded?</summary><p>Students upload their work, and the instructor adds a grade and written feedback. Only quizzes are marked automatically.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#main">LMS Portal</a>
+    <nav aria-label="Footer">
+      <a href="#roles">Who it is for</a>
+      <a href="#path">How it works</a>
+      <a href="https://github.com/pkskillmentor-star/LMS-Portal">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+
+  // Sunflower petals
+  $('petals').innerHTML = Array.from({ length: 16 }, (_, i) =>
+    `<path d="M380 84c-17-18-15-44 0-58 15 14 17 40 0 58z" fill="${i % 2 ? '#e09a1f' : '#f2b544'}" transform="rotate(${i * 22.5} 380 112)"/>`).join('');
+
+  // Sample course: the plant grows with the number of finished lessons
+  const boxes = [...$('lessons').querySelectorAll('input')];
+  const heights = [0, 0, .4, .8, 1, 1];
+  const showProgress = () => {
+    const done = boxes.filter(b => b.checked).length;
+    $('count').textContent = `${done} of 5 lessons`;
+    $('bar').setAttribute('aria-valuenow', done);
+    $('bar').firstElementChild.style.width = `${done * 20}%`;
+    document.querySelector('.stem').style.transform = `scale(${heights[done]})`;
+    document.querySelectorAll('.part').forEach(p =>
+      p.classList.toggle('on', done >= +p.dataset.at && done < +(p.dataset.until || 9)));
+    $('note').textContent = done === 5
+      ? 'Course finished. In the portal, this is when a student gets their certificate.'
+      : 'Sample course. Tick a lesson to see progress grow.';
+  };
+  $('lessons').addEventListener('change', showProgress);
+  showProgress();
+
+  // Course path. Each step belongs to one role.
+  const roles = { i: 'Instructor', a: 'Admin', s: 'Student' };
+  const steps = [
+    ['i', 'Creates the course'], ['a', 'Approves it'], ['s', 'Enrols'], ['s', 'Takes the lessons'],
+    ['s', 'Does quizzes and assignments'], ['i', 'Gives grades and feedback'], ['s', 'Gets a certificate']
+  ];
+  const row = { i: 1, a: 2, s: 3 };
+  $('steps').innerHTML =
+    Object.keys(roles).map(r => `<li class="lane" aria-hidden="true" style="grid-row:${row[r]}">${roles[r]}</li>`).join('') +
+    steps.map(([r, text], n) =>
+      `<li class="step ${r}" style="grid-row:${row[r]};grid-column:${n + 2}"><b>${n + 1}</b><small>${roles[r]}</small><span>${text}</span></li>`).join('');
+
+  // Sample quiz
+  $('quiz').addEventListener('submit', e => e.preventDefault());
+  $('quiz').addEventListener('change', e => {
+    $('mark').textContent = e.target.value === 'roots'
+      ? 'Correct. Roots take in water from the soil, and the stem carries it up.'
+      : 'Not quite. Think about the part that grows in the soil, then try again.';
+  });
+}
+</script>
+</body>
+</html>
